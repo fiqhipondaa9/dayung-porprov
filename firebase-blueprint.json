@@ -1,0 +1,128 @@
+{
+  "entities": {
+    "athlete": {
+      "title": "Athlete",
+      "description": "Registration data for a rowing athlete participating in Pekan Olahraga Provinsi X Sulawesi Tengah 2026",
+      "type": "object",
+      "properties": {
+        "namaLengkap": {
+          "type": "string",
+          "description": "Full name of the athlete"
+        },
+        "jenisKelamin": {
+          "type": "string",
+          "enum": ["Laki-laki", "Perempuan"],
+          "description": "Gender of the athlete"
+        },
+        "nik": {
+          "type": "string",
+          "description": "Indonesian National Identity Number (NIK)"
+        },
+        "tempatLahir": {
+          "type": "string",
+          "description": "Place of birth"
+        },
+        "tanggalLahir": {
+          "type": "string",
+          "format": "date",
+          "description": "Date of birth in YYYY-MM-DD"
+        },
+        "nomorPertandingan": {
+          "type": "string",
+          "enum": ["Kayak", "Canoe", "Rowing"],
+          "description": "Competition category"
+        },
+        "asalKabupaten": {
+          "type": "string",
+          "enum": [
+            "Kabupaten Morowali",
+            "Kabupaten Morowali Utara",
+            "Kabupaten Banggai",
+            "Kabupaten Banggai Kepulauan",
+            "Kabupaten Banggai Laut",
+            "Kabupaten Tojo Una-Una",
+            "Kabupaten Poso",
+            "Kabupaten Sigi",
+            "Kabupaten Donggala",
+            "Kabupaten Parigi Moutong",
+            "Kabupaten Buol",
+            "Kabupaten Tolitoli",
+            "Kota Palu"
+          ],
+          "description": "Origin municipality in Central Sulawesi (Sulawesi Tengah)"
+        },
+        "fotoTerbaru": {
+          "type": "string",
+          "description": "Base64 encoded string of latest portrait photo (compressed)"
+        },
+        "fotoKTP": {
+          "type": "string",
+          "description": "Base64 encoded string of KTP photo (compressed)"
+        },
+        "statusVerifikasi": {
+          "type": "string",
+          "enum": ["Pending", "Disetujui", "Ditolak"],
+          "description": "Verification status by admin"
+        },
+        "catatanAdmin": {
+          "type": "string",
+          "description": "Admin remarks if rejected or verified"
+        },
+        "registeredBy": {
+          "type": "string",
+          "description": "UID of the registered manager/user"
+        },
+        "registeredByEmail": {
+          "type": "string",
+          "description": "Email of the registered manager/user"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "namaLengkap",
+        "jenisKelamin",
+        "nik",
+        "tempatLahir",
+        "tanggalLahir",
+        "nomorPertandingan",
+        "asalKabupaten",
+        "statusVerifikasi",
+        "registeredBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "admin": {
+      "title": "Admin Configuration",
+      "description": "System administration permissions",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Authorized admin email"
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      },
+      "required": ["email"]
+    }
+  },
+  "firestore": {
+    "athletes/{athleteId}": {
+      "schema": "athlete",
+      "description": "Rowing registered athletes"
+    },
+    "admins/{userId}": {
+      "schema": "admin",
+      "description": "Authorized admin user database"
+    }
+  }
+}

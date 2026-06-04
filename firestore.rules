@@ -1,0 +1,156 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Safety Helpers
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == "FiqhiPondaag@gmail.com" ||
+        request.auth.token.email == "fiqhipondaag@gmail.com" ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // 3. Entity Validator Function (The Anti-Update-Gap)
+    function isValidAthlete(data) {
+      return data.keys().hasAll([
+        'namaLengkap', 'jenisKelamin', 'nik', 'tempatLahir', 'tanggalLahir',
+        'nomorPertandingan', 'asalKabupaten', 'statusVerifikasi', 'catatanAdmin',
+        'registeredBy', 'registeredByEmail', 'createdAt', 'updatedAt',
+        'fotoTerbaru', 'fotoKTP'
+      ]) &&
+      data.keys().size() == 15 &&
+      data.namaLengkap is string && data.namaLengkap.size() >= 3 && data.namaLengkap.size() <= 100 &&
+      data.jenisKelamin is string && (data.jenisKelamin == "Laki-laki" || data.jenisKelamin == "Perempuan") &&
+      data.nik is string && data.nik.size() >= 10 && data.nik.size() <= 20 &&
+      data.tempatLahir is string && data.tempatLahir.size() >= 3 && data.tempatLahir.size() <= 100 &&
+      data.tanggalLahir is string && data.tanggalLahir.size() == 10 &&
+      data.nomorPertandingan is string && (data.nomorPertandingan == "Kayak" || data.nomorPertandingan == "Canoe" || data.nomorPertandingan == "Rowing") &&
+      data.asalKabupaten is string && data.asalKabupaten.size() <= 100 &&
+      data.statusVerifikasi is string && (data.statusVerifikasi == "Pending" || data.statusVerifikasi == "Disetujui" || data.statusVerifikasi == "Ditolak") &&
+      data.catatanAdmin is string && data.catatanAdmin.size() <= 500 &&
+      data.registeredBy is string && data.registeredBy.size() <= 128 &&
+      data.registeredByEmail is string && data.registeredByEmail.size() <= 150 &&
+      // Base64 file paths are stored inside subcollections or separate fields,
+      // and we also allow storage fields inside athlete doc if they are of string type (and we can double check)
+      data.fotoTerbaru is string && data.fotoTerbaru.size() <= 1500000 &&
+      data.fotoKTP is string && data.fotoKTP.size() <= 1500000;
+    }
+
+    // Public Athletes Validation Blueprint (Safe tracking schema)
+    function isValidPublicAthlete(data) {
+      return data.keys().hasAll([
+        'id', 'namaLengkap', 'nomorPertandingan', 'asalKabupaten', 'statusVerifikasi', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().size() == 7 &&
+      data.id is string && isValidId(data.id) &&
+      data.namaLengkap is string && data.namaLengkap.size() >= 3 && data.namaLengkap.size() <= 100 &&
+      data.nomorPertandingan is string && (data.nomorPertandingan == "Kayak" || data.nomorPertandingan == "Canoe" || data.nomorPertandingan == "Rowing") &&
+      data.asalKabupaten is string && data.asalKabupaten.size() <= 100 &&
+      data.statusVerifikasi is string && (data.statusVerifikasi == "Pending" || data.statusVerifikasi == "Disetujui" || data.statusVerifikasi == "Ditolak");
+    }
+
+    // Admins Collection Rules
+    match /admins/{userId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // Athletes Collection Rules
+    match /athletes/{athleteId} {
+      // Allow single read if owner or admin
+      allow get: if isSignedIn() && (
+        resource.data.registeredBy == request.auth.uid ||
+        isAdmin()
+      );
+
+      // Require query restriction on list to enforce security boundary (Query Enforcer)
+      allow list: if isSignedIn() && (
+        resource.data.registeredBy == request.auth.uid ||
+        isAdmin()
+      );
+
+      // Create validation
+      allow create: if isSignedIn() &&
+        isValidId(athleteId) &&
+        isValidAthlete(incoming()) &&
+        incoming().registeredBy == request.auth.uid &&
+        incoming().statusVerifikasi == "Pending" &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      // Update validation
+      allow update: if isSignedIn() &&
+        isValidId(athleteId) &&
+        // Admin overrides are covered by validation or direct admin power
+        ((
+          // Tier 1: User/Manager edits their own pending/rejected applications only, status is reset to Pending
+          resource.data.registeredBy == request.auth.uid &&
+          (resource.data.statusVerifikasi == "Pending" || resource.data.statusVerifikasi == "Ditolak") &&
+          isValidAthlete(incoming()) &&
+          incoming().registeredBy == request.auth.uid &&
+          incoming().statusVerifikasi == "Pending" && // Reset to pending if edited by user
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time
+        ) || (
+          // Tier 2: Admin edits verification status and admin remarks only
+          isAdmin() &&
+          isValidAthlete(incoming()) &&
+          incoming().registeredBy == existing().registeredBy &&
+          incoming().namaLengkap == existing().namaLengkap &&
+          incoming().nik == existing().nik &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['statusVerifikasi', 'catatanAdmin', 'updatedAt'])
+        ));
+
+      // Only owner (if pending/rejected) or admin can delete
+      allow delete: if isSignedIn() && (
+        (resource.data.registeredBy == request.auth.uid && (resource.data.statusVerifikasi == "Pending" || resource.data.statusVerifikasi == "Ditolak")) ||
+        isAdmin()
+      );
+    }
+
+    // Public Athletes Collection Rules (Safe tracker, no PII)
+    match /public_athletes/{athleteId} {
+      allow get, list: if true; // Open to the public for registration status checking
+      
+      // Allow create only if they are signed in and payload is valid
+      allow create: if isSignedIn() &&
+        isValidId(athleteId) &&
+        isValidPublicAthlete(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+        
+      // Allow update if they are signed in and payload is valid
+      allow update: if isSignedIn() &&
+        isValidId(athleteId) &&
+        isValidPublicAthlete(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+
+      allow delete: if isSignedIn();
+    }
+  }
+}

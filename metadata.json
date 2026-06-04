@@ -1,0 +1,6 @@
+{
+  "name": "Pendaftaran Atlet Dayung POPPROV X Sulteng 2026",
+  "description": "Aplikasi pendaftaran, verifikasi, dan administrasi atlet cabang olahraga dayung POPPROV X Sulawesi Tengah tahun 2026 di Kabupaten Morowali.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
