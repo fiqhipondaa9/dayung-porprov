@@ -46,16 +46,21 @@ export default function AuthBar({
       <div className="flex flex-wrap items-center gap-3 w-full md:w-auto justify-end">
         {user && (
           <>
-            {/* Disguised Admin Toggle Button built to look like a passive security status badge */}
+            {/* Passive security status badge (only interactive for real backend admins) */}
             <button
               id="toggle-admin-mode"
-              onClick={() => setIsAdminMode(!isAdminMode)}
-              className={`text-[10px] font-mono tracking-wider transition-all px-2.5 py-1.5 rounded-xl border cursor-pointer select-none ${
+              onClick={() => isBackendAdmin && setIsAdminMode(!isAdminMode)}
+              disabled={!isBackendAdmin}
+              className={`text-[10px] font-mono tracking-wider transition-all px-2.5 py-1.5 rounded-xl border select-none ${
+                isBackendAdmin ? 'cursor-pointer' : 'cursor-default'
+              } ${
                 isAdminMode 
                   ? 'bg-emerald-950/30 text-emerald-400 border-emerald-900/40 shadow-[0_0_10px_rgba(16,185,129,0.1)]' 
-                  : 'text-[#475569] hover:text-[#00F2FF] bg-[#161B22]/40 border-[#334155]/40 hover:border-[#334155] hover:bg-[#1A1F26]'
+                  : 'text-[#475569] bg-[#161B22]/40 border-[#334155]/40'
+              } ${
+                isBackendAdmin && !isAdminMode ? 'hover:text-[#00F2FF] hover:border-[#334155] hover:bg-[#1A1F26]' : ''
               }`}
-              title="Status Keamanan Berkas Terverifikasi"
+              title={isBackendAdmin ? "Toggle Admin Mode" : "Status Keamanan Berkas Terverifikasi"}
             >
               {isAdminMode ? '● SYS_ADMIN_ACTIVE' : '● SYS_SEC_VERIFIED'}
             </button>
