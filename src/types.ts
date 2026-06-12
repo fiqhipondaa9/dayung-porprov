@@ -4,7 +4,7 @@
 
 export type JenisKelamin = 'Laki-laki' | 'Perempuan';
 
-export type NomorPertandingan = 'Kayak' | 'Canoe' | 'Rowing';
+export type NomorPertandingan = 'Kayak' | 'Canoe' | 'Rowing' | 'Traditional Boat Race';
 
 export type StatusVerifikasi = 'Pending' | 'Disetujui' | 'Ditolak';
 
@@ -61,6 +61,11 @@ export const ROWING_SUB_CATEGORIES: Record<NomorPertandingan, string[]> = {
     'Single Sculls (M1X) 1000m',
     'Ergometer (Pa) 2000m',
     'Ergometer (Pa) 1000m'
+  ],
+  'Traditional Boat Race': [
+    'TBR (Pa) 1000m',
+    'TBR (Pa) 500m',
+    'TBR (Pa) 200m'
   ]
 };
 

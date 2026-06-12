@@ -81,8 +81,9 @@ export default function AdminDashboard({
     const kayakCount = filteredAthletes.filter(a => a.nomorPertandingan === 'Kayak').length;
     const canoeCount = filteredAthletes.filter(a => a.nomorPertandingan === 'Canoe').length;
     const rowingCount = filteredAthletes.filter(a => a.nomorPertandingan === 'Rowing').length;
+    const tbrCount = filteredAthletes.filter(a => a.nomorPertandingan === 'Traditional Boat Race').length;
 
-    return { total, pending, approved, rejected, kayakCount, canoeCount, rowingCount };
+    return { total, pending, approved, rejected, kayakCount, canoeCount, rowingCount, tbrCount };
   }, [filteredAthletes]);
 
   // Handle Admin Status update action
@@ -160,7 +161,8 @@ export default function AdminDashboard({
           <div className="flex gap-2 items-center text-[10px] text-[#64748B] mt-2 font-mono">
             <span>K:{stats.kayakCount}</span> •
             <span>C:{stats.canoeCount}</span> •
-            <span>R:{stats.rowingCount}</span>
+            <span>R:{stats.rowingCount}</span> •
+            <span>TBR:{stats.tbrCount}</span>
           </div>
         </div>
 
@@ -259,6 +261,7 @@ export default function AdminDashboard({
               <option value="Kayak" className="bg-[#1A1F26]">Kayak</option>
               <option value="Canoe" className="bg-[#1A1F26]">Canoe</option>
               <option value="Rowing" className="bg-[#1A1F26]">Rowing</option>
+              <option value="Traditional Boat Race" className="bg-[#1A1F26]">Traditional Boat Race</option>
             </select>
             <ChevronDown className="absolute right-2.5 top-3.5 w-3.5 h-3.5 text-[#64748B] pointer-events-none" />
           </div>

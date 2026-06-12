@@ -420,6 +420,7 @@ export default function RegistrationForm({ userId, userEmail, onSuccess }: Regis
                     <option value="Kayak" className="bg-[#1A1F26]">Kayak (K)</option>
                     <option value="Canoe" className="bg-[#1A1F26]">Canoe (C)</option>
                     <option value="Rowing" className="bg-[#1A1F26]">Rowing (M / W)</option>
+                    <option value="Traditional Boat Race" className="bg-[#1A1F26]">Traditional Boat Race (TBR)</option>
                   </select>
                 </div>
               </div>

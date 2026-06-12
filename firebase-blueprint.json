@@ -29,7 +29,7 @@
         },
         "nomorPertandingan": {
           "type": "string",
-          "enum": ["Kayak", "Canoe", "Rowing"],
+          "enum": ["Kayak", "Canoe", "Rowing", "Traditional Boat Race"],
           "description": "Competition category"
         },
         "asalKabupaten": {
