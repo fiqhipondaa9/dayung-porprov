@@ -45,22 +45,22 @@ export interface AdminUser {
 // Allowed competition sub-categories for realistic athletic administration
 export const ROWING_SUB_CATEGORIES: Record<NomorPertandingan, string[]> = {
   'Kayak': [
-    'K1 - Kayak Single Klasik 1000m',
-    'K2 - Kayak Double Klasik 1000m',
-    'K4 - Kayak Four Klasik 500m',
-    'K1 - Kayak Putri Sprint 200m'
+    'K1 - Kayak Single Klasik (Pa) 1000m',
+    'K1 - Kayak Single Klasik (Pa) 500m',
+    'K1 - Kayak Single Klasik (Pa) 200m',
   ],
   'Canoe': [
-    'C1 - Canoe Single 1000m',
-    'C2 - Canoe Double 1000m',
-    'C1 - Canoe Putri Sprint 200m',
-    'C2 - Canoe Putri Klasik 500m'
+    'C1 - Canoe Single (Pa) 1000m',
+    'C1 - Canoe Single (Pa) 500m',
+    'C1 - Canoe Single (Pa) 200m',
+    'C1 - Canoe Single (Pi) 500m',
+    'C1 - Canoe Single (Pi) 200m'
   ],
   'Rowing': [
-    'Single Sculls (M1X) Putra',
-    'Double Sculls (W2X) Putri',
-    'Coxless Fours (M4-) Putra',
-    'Lightweight Double Sculls (LM2X)'
+    'Single Sculls (M1X) 2000m',
+    'Single Sculls (M1X) 1000m',
+    'Ergometer (Pa) 2000m',
+    'Ergometer (Pa) 1000m'
   ]
 };
 
